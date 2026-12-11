@@ -6,11 +6,12 @@
 // expired, on an active campaign in a live organization. A user with no
 // creator profile gets an empty list — they have no invites.
 //
-import { CampaignStatus, SlotStatus, prisma } from '@repo/database';
+import { prisma } from '@repo/database';
 import { DEFAULT_PAGE_SIZE } from '@/lib/orgs/constants';
 import { provisionedUserOrResponse } from '@/lib/auth/org-access';
 import { requireAuthApi } from '@/lib/auth/require-auth';
 import { getCreatorIdForUser } from '@/lib/slots/creator-access';
+import { pendingInviteWhere } from '@/lib/slots/pending-invites';
 import { ListMyInvitesQuerySchema } from '@/lib/slots/schemas';
 import { CREATOR_SLOT_SELECT, serializeCreatorSlot } from '@/lib/slots/serialize';
 import { noStoreJson, parseQuery } from '@/lib/http/json';
@@ -48,17 +49,7 @@ export async function GET(req: Request) {
     }
 
     const rows = await prisma.campaignCreatorSlot.findMany({
-      where: {
-        creatorId,
-        deletedAt: null,
-        status: SlotStatus.INVITED,
-        inviteExpiresAt: { gt: now },
-        campaign: {
-          deletedAt: null,
-          status: CampaignStatus.ACTIVE,
-          organization: { deletedAt: null },
-        },
-      },
+      where: pendingInviteWhere(creatorId, now),
       orderBy: [{ invitedAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       ...(query.data.cursor ? { cursor: { id: query.data.cursor }, skip: 1 } : {}),
