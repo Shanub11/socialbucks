@@ -10,7 +10,12 @@
 // The submit block is decided by the same rule the submit route enforces, so
 // the button state on the page matches what would happen on submit.
 
-import { SocialPlatform, SlotStatus, prisma } from '@repo/database';
+import {
+  CampaignStatus,
+  SocialPlatform,
+  SlotStatus,
+  prisma,
+} from '@repo/database';
 
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from '@/lib/orgs/constants';
 import { getCreatorIdForUser } from '@/lib/slots/creator-access';
@@ -52,6 +57,12 @@ export type SlotCard = {
 export type CreatorSlots = {
   items: SlotCard[];
   hasMore: boolean;
+  /**
+   * ACCEPTED slots the creator can submit right now (the same rules as
+   * submitBlock being null), not limited by the page size; a missing deadline
+   * is excluded because null is never greater than now, which matches the
+   * submit route.
+   */
   awaitingSubmissionCount: number;
   hasYouTubeAccount: boolean;
 };
@@ -165,13 +176,23 @@ export async function listCreatorSlotsForUser(
     });
   }
 
-  // Separate count of every non-deleted ACCEPTED slot for this creator, not
-  // limited by the page size.
+  // Separate count of ACCEPTED slots the creator can submit right now (the
+  // same rules as submitBlock being null), not limited by the page size; a
+  // missing deadline is excluded because null is never greater than now,
+  // which matches the submit route.
   const awaitingSubmissionCount = await prisma.campaignCreatorSlot.count({
     where: {
       creatorId,
       deletedAt: null,
       status: SlotStatus.ACCEPTED,
+      campaign: {
+        is: {
+          status: CampaignStatus.ACTIVE,
+          deletedAt: null,
+          submissionDeadline: { gt: now },
+          organization: { is: { deletedAt: null } },
+        },
+      },
     },
   });
 

@@ -488,6 +488,49 @@ describeDb('lib/creator/slots', () => {
     expect(result.awaitingSubmissionCount).toBe(4);
   });
 
+  it('counts only ACCEPTED slots that can be submitted right now', async () => {
+    const caller = await setupCreator();
+    // The one submittable ACCEPTED slot.
+    await createSlot(caller.organizationId, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+    });
+    // Blocked: the campaign is paused.
+    await createSlot(caller.organizationId, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+      campaignStatus: CampaignStatus.PAUSED,
+    });
+    // Blocked: the deadline is in the past.
+    await createSlot(caller.organizationId, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+      submissionDeadline: PAST_DEADLINE(),
+    });
+    // Blocked: the deadline is missing.
+    await createSlot(caller.organizationId, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+      submissionDeadline: null,
+    });
+    // Blocked: the campaign is soft-deleted.
+    await createSlot(caller.organizationId, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+      campaignDeletedAt: new Date(),
+    });
+    // Blocked: the organization is soft-deleted.
+    const deadOrg = await createOrganization({ deletedAt: new Date() });
+    await createSlot(deadOrg.id, caller.creatorId, {
+      slotStatus: SlotStatus.ACCEPTED,
+    });
+
+    const result = await listCreatorSlotsForUser(caller.userId, 50);
+
+    expect(result.awaitingSubmissionCount).toBe(1);
+    expect(result.items).toHaveLength(6);
+    expect(result.awaitingSubmissionCount).toBe(
+      result.items.filter(
+        (item) => item.status === 'ACCEPTED' && item.submitBlock === null,
+      ).length,
+    );
+  });
+
   // ---------------------------------------------------------------------------
   // YouTube account flag
   // ---------------------------------------------------------------------------
