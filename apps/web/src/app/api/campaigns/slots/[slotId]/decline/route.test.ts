@@ -166,7 +166,7 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
       data: {
         organizationId,
         title: `Campaign ${suffix}`,
-        totalBudget: '100.00',
+        totalBudget: '10000.00',
         currency: 'USD',
         status: overrides.status ?? CampaignStatus.ACTIVE,
         submissionDeadline:
@@ -559,10 +559,10 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
 
   it('declining frees committed escrow for a later invite (money integration)', async () => {
     const f = await setupInviteScenario();
-    // The first creator holds 60.00 of the campaign's 100.00 budget.
+    // The first creator holds 6000.00 of the campaign's 10000.00 budget.
     await prisma.campaignCreatorSlot.update({
       where: { id: f.slotId },
-      data: { escrowAmount: '60.00' },
+      data: { escrowAmount: '6000.00' },
     });
 
     const invitee = await createUser();
@@ -570,11 +570,11 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
     await addSocialAccount(inviteeCreator.id);
     const inviteBody = {
       creatorEmail: invitee.email,
-      escrowAmount: '50.00',
+      escrowAmount: '5000.00',
       viewTarget: 1000,
     };
 
-    // 60.00 committed leaves 40.00, so a 50.00 invite is refused.
+    // 6000.00 committed leaves 4000.00, so a 5000.00 invite is refused.
     const blocked = await callCreateInvite(
       f.organizationId,
       f.campaignId,
@@ -584,10 +584,10 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
     expect(await blocked.json()).toEqual({
       error: 'Escrow exceeds the remaining campaign budget',
       code: 'BUDGET_EXCEEDED',
-      remainingBudget: '40.00',
+      remainingBudget: '4000.00',
     });
 
-    // Declining frees the whole 60.00, so the same invite now succeeds.
+    // Declining frees the whole 6000.00, so the same invite now succeeds.
     const declined = await callDecline(f.slotId);
     expect(declined.status).toBe(200);
 

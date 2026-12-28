@@ -18,7 +18,7 @@ const TOO_LONG_EMAIL = `${'a'.repeat(243)}@example.com`;
 function validBody(): Record<string, unknown> {
   return {
     creatorEmail: 'creator@example.com',
-    escrowAmount: '40.00',
+    escrowAmount: '4000.00',
     viewTarget: 100_000,
   };
 }
@@ -55,7 +55,7 @@ describe('InviteEmailSchema', () => {
 });
 
 describe('SlotEscrowSchema', () => {
-  it.each(['5.00', '5', '12.5', '9999999999.99'])(
+  it.each(['500.00', '500', '1250.5', '9999999999.99'])(
     'accepts the decimal string %s',
     (value) => {
       const result = SlotEscrowSchema.safeParse(value);
@@ -67,23 +67,23 @@ describe('SlotEscrowSchema', () => {
   );
 
   it('converts to a Decimal with exactly two decimals', () => {
-    const result = SlotEscrowSchema.safeParse('5');
+    const result = SlotEscrowSchema.safeParse('500');
 
     expect(result.success).toBe(true);
     if (!result.success) throw new Error('expected the escrow to parse');
-    expect(result.data.toFixed(2)).toBe('5.00');
+    expect(result.data.toFixed(2)).toBe('500.00');
   });
 
   it.each([
-    { label: 'one cent below the minimum', value: '4.99' },
+    { label: 'one cent below the minimum', value: '499.99' },
     { label: 'zero', value: '0' },
     { label: 'zero with decimals', value: '0.00' },
     { label: 'a negative amount', value: '-5' },
-    { label: 'three decimal places', value: '5.001' },
-    { label: 'exponent notation', value: '1e1' },
-    { label: 'leading whitespace', value: ' 5' },
+    { label: 'three decimal places', value: '500.001' },
+    { label: 'exponent notation', value: '1e3' },
+    { label: 'leading whitespace', value: ' 500' },
     { label: 'a thousands separator', value: '1,000' },
-    { label: 'a JSON number', value: 5 },
+    { label: 'a JSON number', value: 500 },
   ])('rejects $label', (testCase) => {
     const result = SlotEscrowSchema.safeParse(testCase.value);
 
@@ -119,7 +119,7 @@ describe('CreateInviteBodySchema', () => {
     expect(result.success).toBe(true);
     if (!result.success) throw new Error('expected the body to parse');
     expect(result.data.creatorEmail).toBe('creator@example.com');
-    expect(result.data.escrowAmount.toFixed(2)).toBe('40.00');
+    expect(result.data.escrowAmount.toFixed(2)).toBe('4000.00');
     expect(result.data.viewTarget).toBe(100_000);
   });
 

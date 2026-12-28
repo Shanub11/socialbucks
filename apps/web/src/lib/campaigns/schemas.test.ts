@@ -158,16 +158,16 @@ describe('CampaignBudgetSchema', () => {
 });
 
 describe('CreateCampaignBodySchema currency', () => {
-  it('defaults the currency to USD when omitted', () => {
+  it('defaults the currency to INR when omitted', () => {
     const result = CreateCampaignBodySchema.safeParse(BASE_BODY);
 
     expect(result.success).toBe(true);
     if (!result.success) throw new Error('expected the body to parse');
-    expect(result.data.currency).toBe('USD');
+    expect(result.data.currency).toBe('INR');
     expect(result.data.totalBudget).toBeInstanceOf(Prisma.Decimal);
   });
 
-  it.each(['usd', 'EUR', '', 'USDX'])('rejects the currency %j', (currency) => {
+  it.each(['inr', 'EUR', '', 'INRX'])('rejects the currency %j', (currency) => {
     const result = CreateCampaignBodySchema.safeParse({
       ...BASE_BODY,
       currency,

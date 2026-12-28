@@ -575,7 +575,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId] PATCH', () => {
 
   it.each([
     { label: 'total budget', body: { totalBudget: '500.00' } },
-    { label: 'currency', body: { currency: 'USD' } },
+    { label: 'currency', body: { currency: 'INR' } },
   ])(
     'returns 409 CAMPAIGN_HAS_SLOTS when changing the $label while a slot exists',
     async (testCase) => {

@@ -19,10 +19,10 @@ export const INVITE_TTL_DAYS = 7;
 export const MAX_SLOTS_PER_CAMPAIGN = 100;
 
 /**
- * Minimum escrow a single slot may hold, as a decimal string. Compared in
- * bigint minor units, never as a float.
+ * Minimum escrow a single slot may hold, in rupees, as a decimal string.
+ * Compared in bigint minor units, never as a float.
  */
-export const MIN_SLOT_ESCROW = '5.00';
+export const MIN_SLOT_ESCROW = '500.00';
 
 /** Smallest accepted per-slot view target. */
 export const MIN_VIEW_TARGET = 100;
