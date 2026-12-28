@@ -175,7 +175,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/activate', () => {
         organizationId,
         title: `Campaign ${suffix}`,
         totalBudget: overrides.totalBudget ?? '250.00',
-        currency: overrides.currency ?? 'USD',
+        currency: overrides.currency ?? 'INR',
         status: overrides.status ?? CampaignStatus.DRAFT,
         submissionDeadline:
           overrides.submissionDeadline === undefined

@@ -168,7 +168,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       data: {
         organizationId,
         title: `Campaign ${randomUUID()}`,
-        totalBudget: overrides.totalBudget ?? '100.00',
+        totalBudget: overrides.totalBudget ?? '10000.00',
         currency: 'USD',
         status: overrides.status ?? CampaignStatus.ACTIVE,
         submissionDeadline:
@@ -247,7 +247,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
         campaignId,
         creatorId,
         status: overrides.status ?? SlotStatus.INVITED,
-        escrowAmount: overrides.escrowAmount ?? '60.00',
+        escrowAmount: overrides.escrowAmount ?? '6000.00',
         viewTarget: 100_000,
         metric: 'engagedViews',
         invitedAt: new Date(),
@@ -287,7 +287,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
 
   function inviteBody(
     creatorEmail: string,
-    escrowAmount = '40.00',
+    escrowAmount = '4000.00',
     viewTarget = 100_000,
   ): Record<string, unknown> {
     return { creatorEmail, escrowAmount, viewTarget };
@@ -523,14 +523,14 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     const res = await callInvite(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '40.00', 250_000),
+      inviteBody(creator.user.email, '4000.00', 250_000),
     );
     const body: SerializedInviteBody = await res.json();
 
     expect(res.status).toBe(201);
     expect(Object.keys(body).sort()).toEqual(INVITE_KEYS);
     expect(typeof body.escrowAmount).toBe('string');
-    expect(body.escrowAmount).toBe('40.00');
+    expect(body.escrowAmount).toBe('4000.00');
     expect(body.status).toBe(SlotStatus.INVITED);
     expect(body.metric).toBe('engagedViews');
     expect(body.viewTarget).toBe(250_000);
@@ -564,7 +564,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
 
     expect(slot.creatorId).toBe(creator.creatorId);
     expect(slot.status).toBe(SlotStatus.INVITED);
-    expect(slot.escrowAmount.toFixed(2)).toBe('40.00');
+    expect(slot.escrowAmount.toFixed(2)).toBe('4000.00');
     expect(slot.viewTarget).toBe(250_000);
     expect(slot.metric).toBe('engagedViews');
     expect(slot.platform).toBeNull();
@@ -587,7 +587,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     const res = await callInvite(
       org.id,
       campaignId,
-      inviteBody('  Creator.Mixed@Example.COM ', '40.00'),
+      inviteBody('  Creator.Mixed@Example.COM ', '4000.00'),
     );
 
     expect(res.status).toBe(201);
@@ -704,7 +704,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
         const creator = await eligibleCreatorWith();
         const slot = await seedSlot(ctx.campaignId, creator.creatorId, {
           status: SlotStatus.INVITED,
-          escrowAmount: '20.00',
+          escrowAmount: '2000.00',
         });
         return { email: creator.email, seededSlotId: slot.id };
       },
@@ -715,7 +715,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
         const creator = await eligibleCreatorWith();
         const slot = await seedSlot(ctx.campaignId, creator.creatorId, {
           status: SlotStatus.DECLINED,
-          escrowAmount: '20.00',
+          escrowAmount: '2000.00',
         });
         return { email: creator.email, seededSlotId: slot.id };
       },
@@ -849,13 +849,13 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   // ---------------------------------------------------------------------------
 
   it('accepts escrow exactly equal to the remaining budget', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const creator = await createEligibleCreator();
 
     const res = await callInvite(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '100.00'),
+      inviteBody(creator.user.email, '10000.00'),
     );
 
     expect(res.status).toBe(201);
@@ -863,47 +863,47 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   });
 
   it('rejects one cent over the remaining budget with a 2dp remaining amount', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const creator = await createEligibleCreator();
 
     const { status, body } = await callJson(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '100.01'),
+      inviteBody(creator.user.email, '10000.01'),
     );
 
     expect(status).toBe(409);
     expect(body).toEqual({
       error: 'Escrow exceeds the remaining campaign budget',
       code: 'BUDGET_EXCEEDED',
-      remainingBudget: '100.00',
+      remainingBudget: '10000.00',
     });
     expect(await slotCount(campaignId)).toBe(0);
   });
 
   it('accounts for an existing INVITED slot’s committed escrow', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const existing = await createEligibleCreator();
     await seedSlot(campaignId, existing.creatorId, {
       status: SlotStatus.INVITED,
-      escrowAmount: '60.00',
+      escrowAmount: '6000.00',
     });
     const creator = await createEligibleCreator();
 
     const over = await callJson(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '40.01'),
+      inviteBody(creator.user.email, '4000.01'),
     );
     expect(over.status).toBe(409);
     expect(over.body.code).toBe('BUDGET_EXCEEDED');
-    expect(over.body.remainingBudget).toBe('40.00');
+    expect(over.body.remainingBudget).toBe('4000.00');
     expect(await slotCount(campaignId)).toBe(1);
 
     const exact = await callInvite(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '40.00'),
+      inviteBody(creator.user.email, '4000.00'),
     );
     expect(exact.status).toBe(201);
     expect(await slotCount(campaignId)).toBe(2);
@@ -917,23 +917,23 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     SlotStatus.COMPLETED,
     SlotStatus.DISPUTED,
   ])('counts a %s slot against the budget', async (status) => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const existing = await createEligibleCreator();
     await seedSlot(campaignId, existing.creatorId, {
       status,
-      escrowAmount: '60.00',
+      escrowAmount: '6000.00',
     });
     const creator = await createEligibleCreator();
 
     const result = await callJson(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '40.01'),
+      inviteBody(creator.user.email, '4000.01'),
     );
 
     expect(result.status).toBe(409);
     expect(result.body.code).toBe('BUDGET_EXCEEDED');
-    expect(result.body.remainingBudget).toBe('40.00');
+    expect(result.body.remainingBudget).toBe('4000.00');
     expect(await slotCount(campaignId)).toBe(1);
   });
 
@@ -942,18 +942,18 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     SlotStatus.EXPIRED,
     SlotStatus.CANCELLED,
   ])('does not count a %s slot against the budget', async (status) => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const existing = await createEligibleCreator();
     await seedSlot(campaignId, existing.creatorId, {
       status,
-      escrowAmount: '60.00',
+      escrowAmount: '6000.00',
     });
     const creator = await createEligibleCreator();
 
     const res = await callInvite(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '100.00'),
+      inviteBody(creator.user.email, '10000.00'),
     );
 
     expect(res.status).toBe(201);
@@ -965,19 +965,19 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   // ---------------------------------------------------------------------------
 
   it('reports BUDGET_EXCEEDED identically for an eligible and an ineligible address', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const eligible = await createEligibleCreator();
     const ineligibleEmail = uniqueEmail('nobody');
 
     const overForEligible = await callJson(
       org.id,
       campaignId,
-      inviteBody(eligible.user.email, '100.01'),
+      inviteBody(eligible.user.email, '10000.01'),
     );
     const overForIneligible = await callJson(
       org.id,
       campaignId,
-      inviteBody(ineligibleEmail, '100.01'),
+      inviteBody(ineligibleEmail, '10000.01'),
     );
 
     expect(overForEligible.status).toBe(409);
@@ -986,7 +986,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     expect(overForIneligible.body).toEqual({
       error: 'Escrow exceeds the remaining campaign budget',
       code: 'BUDGET_EXCEEDED',
-      remainingBudget: '100.00',
+      remainingBudget: '10000.00',
     });
     expect(await slotCount(campaignId)).toBe(0);
 
@@ -995,7 +995,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     const inBudget = await callJson(
       org.id,
       campaignId,
-      inviteBody(ineligibleEmail, '100.00'),
+      inviteBody(ineligibleEmail, '10000.00'),
     );
     expect(inBudget.status).toBe(422);
     expect(inBudget.body).toEqual(NOT_ELIGIBLE_BODY);
@@ -1010,14 +1010,14 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     bodies: ErrorBody[];
     campaignId: string;
   }> {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const creators = await Promise.all(
       Array.from({ length: 5 }, () => createEligibleCreator()),
     );
 
     const responses = await Promise.all(
       creators.map((creator) =>
-        callInvite(org.id, campaignId, inviteBody(creator.user.email, '40.00')),
+        callInvite(org.id, campaignId, inviteBody(creator.user.email, '4000.00')),
       ),
     );
     const bodies: ErrorBody[] = await Promise.all(
@@ -1027,7 +1027,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     return { statuses: responses.map((res) => res.status), bodies, campaignId };
   }
 
-  it('allows only two of five simultaneous 40.00 invites on a 100.00 campaign', async () => {
+  it('allows only two of five simultaneous 4000.00 invites on a 10000.00 campaign', async () => {
     for (let round = 0; round < 3; round += 1) {
       const { statuses, bodies, campaignId } = await runConcurrentScenario();
 
@@ -1047,15 +1047,15 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
         },
       });
       const committed = agg._sum.escrowAmount ?? new Prisma.Decimal(0);
-      expect(committed.toFixed(2)).toBe('80.00');
-      expect(committed.lte(new Prisma.Decimal('100.00'))).toBe(true);
+      expect(committed.toFixed(2)).toBe('8000.00');
+      expect(committed.lte(new Prisma.Decimal('10000.00'))).toBe(true);
     }
   });
 
   it('allows only one of two simultaneous invites to the same creator', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const creator = await createEligibleCreator();
-    const body = inviteBody(creator.user.email, '40.00');
+    const body = inviteBody(creator.user.email, '4000.00');
 
     const [first, second] = await Promise.all([
       callInvite(org.id, campaignId, body),
@@ -1071,7 +1071,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   // ---------------------------------------------------------------------------
 
   it('returns 409 SLOT_LIMIT_REACHED at the slot cap', async () => {
-    const { org, campaignId } = await setup({ totalBudget: '100.00' });
+    const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const suffix = randomUUID().slice(0, 8);
 
     const seedUsers = Array.from(
@@ -1117,7 +1117,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     const result = await callJson(
       org.id,
       campaignId,
-      inviteBody(creator.user.email, '5.00'),
+      inviteBody(creator.user.email, '500.00'),
     );
 
     expect(result.status).toBe(409);
@@ -1138,7 +1138,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   const invalidBodies: Array<{ label: string; body: Record<string, unknown> }> = [
     {
       label: 'a missing creatorEmail',
-      body: { escrowAmount: '10.00', viewTarget: 1000 },
+      body: { escrowAmount: '1000.00', viewTarget: 1000 },
     },
     {
       label: 'a missing escrowAmount',
@@ -1146,11 +1146,11 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     },
     {
       label: 'a missing viewTarget',
-      body: { creatorEmail: VALID_EMAIL, escrowAmount: '10.00' },
+      body: { creatorEmail: VALID_EMAIL, escrowAmount: '1000.00' },
     },
     {
       label: 'a JSON-number escrow',
-      body: { creatorEmail: VALID_EMAIL, escrowAmount: 5, viewTarget: 1000 },
+      body: { creatorEmail: VALID_EMAIL, escrowAmount: 500, viewTarget: 1000 },
     },
     {
       label: 'a zero escrow',
@@ -1160,7 +1160,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'an escrow below the slot minimum',
       body: {
         creatorEmail: VALID_EMAIL,
-        escrowAmount: '4.99',
+        escrowAmount: '499.99',
         viewTarget: 1000,
       },
     },
@@ -1174,13 +1174,13 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     },
     {
       label: 'a zero viewTarget',
-      body: { creatorEmail: VALID_EMAIL, escrowAmount: '10.00', viewTarget: 0 },
+      body: { creatorEmail: VALID_EMAIL, escrowAmount: '1000.00', viewTarget: 0 },
     },
     {
       label: 'a viewTarget below the minimum',
       body: {
         creatorEmail: VALID_EMAIL,
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: 99,
       },
     },
@@ -1188,7 +1188,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'a viewTarget above the maximum',
       body: {
         creatorEmail: VALID_EMAIL,
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: 100_000_001,
       },
     },
@@ -1196,7 +1196,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'a fractional viewTarget',
       body: {
         creatorEmail: VALID_EMAIL,
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: 1.5,
       },
     },
@@ -1204,7 +1204,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'a numeric-string viewTarget',
       body: {
         creatorEmail: VALID_EMAIL,
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: '100',
       },
     },
@@ -1212,7 +1212,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'an invalid email',
       body: {
         creatorEmail: 'not-an-email',
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: 1000,
       },
     },
@@ -1220,7 +1220,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
       label: 'an email over 254 characters',
       body: {
         creatorEmail: TOO_LONG_EMAIL,
-        escrowAmount: '10.00',
+        escrowAmount: '1000.00',
         viewTarget: 1000,
       },
     },
@@ -1229,7 +1229,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
         label: `the extra key ${key}`,
         body: {
           creatorEmail: VALID_EMAIL,
-          escrowAmount: '10.00',
+          escrowAmount: '1000.00',
           viewTarget: 1000,
           [key]: 'value',
         },

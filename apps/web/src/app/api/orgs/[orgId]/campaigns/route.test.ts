@@ -308,7 +308,7 @@ describeDb('api/orgs/[orgId]/campaigns', () => {
         expect(body.description).toBeNull();
         expect(body.status).toBe(CampaignStatus.DRAFT);
         expect(body.totalBudget).toBe('100.00');
-        expect(body.currency).toBe('USD');
+        expect(body.currency).toBe('INR');
         expect(body.submissionDeadline).toBeNull();
         expect(body.id).toEqual(expect.any(String));
         expect(body.createdAt).toEqual(expect.any(String));
@@ -317,7 +317,7 @@ describeDb('api/orgs/[orgId]/campaigns', () => {
         const stored = await readStored(body.id);
         expect(stored.organizationId).toBe(org.id);
         expect(stored.status).toBe(CampaignStatus.DRAFT);
-        expect(stored.currency).toBe('USD');
+        expect(stored.currency).toBe('INR');
         expect(stored.totalBudget.toFixed(2)).toBe('100.00');
         expect(stored.submissionDeadline).toBeNull();
         expect(stored.description).toBeNull();

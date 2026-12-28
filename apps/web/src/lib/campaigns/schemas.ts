@@ -105,7 +105,7 @@ export const CreateCampaignBodySchema = z.strictObject({
   title: CampaignTitleSchema,
   description: CampaignDescriptionSchema.optional(),
   totalBudget: CampaignBudgetSchema,
-  currency: z.enum(SUPPORTED_CAMPAIGN_CURRENCIES).default('USD'),
+  currency: z.enum(SUPPORTED_CAMPAIGN_CURRENCIES).default('INR'),
   submissionDeadline: SubmissionDeadlineSchema.optional(),
 });
 

@@ -15,7 +15,7 @@ describe('UpdateCampaignBodySchema', () => {
     { label: 'a title', body: { title: 'Renamed' } },
     { label: 'a description', body: { description: 'Details' } },
     { label: 'a total budget', body: { totalBudget: '250.00' } },
-    { label: 'a currency', body: { currency: 'USD' } },
+    { label: 'a currency', body: { currency: 'INR' } },
     { label: 'a submission deadline', body: { submissionDeadline: FUTURE_DEADLINE } },
   ])('accepts $label alone', (testCase) => {
     const result = UpdateCampaignBodySchema.safeParse(testCase.body);
@@ -28,7 +28,7 @@ describe('UpdateCampaignBodySchema', () => {
       title: 'Renamed',
       description: 'Details',
       totalBudget: '250.00',
-      currency: 'USD',
+      currency: 'INR',
       submissionDeadline: FUTURE_DEADLINE,
     });
 
