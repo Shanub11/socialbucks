@@ -15,11 +15,13 @@ import {
   editability,
   resolveActivationBlock,
 } from '@/lib/brand/campaign-view';
+import { listBrandSlots } from '@/lib/brand/slots';
 import { formatMoney } from '@/lib/creator/format';
 import { formatInviteDateTime } from '@/lib/creator/invite-view';
 
 import { ActivateButton } from './activate-button';
 import { CampaignEditForm } from './campaign-edit-form';
+import { SlotsSection } from './slots-section';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,6 +57,15 @@ export default async function BrandCampaignPage({
   }
 
   const { org, campaign } = result;
+  const slots = await listBrandSlots(
+    provisioned.userId,
+    orgId,
+    campaignId,
+    new Date(),
+  );
+  if (!slots.ok) {
+    notFound();
+  }
   const { canEdit, budgetLocked } = editability(campaign, org.canManage);
   const showActivation = org.canManage && campaign.status === 'DRAFT';
   const activationBlock = showActivation
@@ -153,6 +164,18 @@ export default async function BrandCampaignPage({
           </div>
         </section>
       )}
+
+      <SlotsSection
+        orgId={org.id}
+        campaignId={campaign.id}
+        currency={campaign.currency}
+        campaignStatus={campaign.status}
+        canManage={slots.canManage}
+        items={slots.items}
+        remainingBudget={slots.remainingBudget}
+        inviteBlock={slots.inviteBlock}
+        limits={slots.limits}
+      />
     </div>
   );
 }
