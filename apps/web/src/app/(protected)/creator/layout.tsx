@@ -16,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/creator/dashboard', label: 'Overview', icon: '◫' },
   { href: '/creator/campaigns', label: 'Campaigns', icon: '▦' },
   { href: '/creator/invitations', label: 'Invitations', icon: '✳' },
-  { href: '/creator/earnings', label: 'Earnings', icon: '↗', soon: true },
+  { href: '/creator/earnings', label: 'Earnings', icon: '↗' },
   { href: '/creator/accounts', label: 'Social accounts', icon: '◎' },
 ];
 
