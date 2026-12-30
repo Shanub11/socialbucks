@@ -15,12 +15,14 @@ import {
   editability,
   resolveActivationBlock,
 } from '@/lib/brand/campaign-view';
+import { listBrandReviews } from '@/lib/brand/review';
 import { listBrandSlots } from '@/lib/brand/slots';
 import { formatMoney } from '@/lib/creator/format';
 import { formatInviteDateTime } from '@/lib/creator/invite-view';
 
 import { ActivateButton } from './activate-button';
 import { CampaignEditForm } from './campaign-edit-form';
+import { ReviewsSection } from './reviews-section';
 import { SlotsSection } from './slots-section';
 
 export const dynamic = 'force-dynamic';
@@ -64,6 +66,10 @@ export default async function BrandCampaignPage({
     new Date(),
   );
   if (!slots.ok) {
+    notFound();
+  }
+  const reviews = await listBrandReviews(provisioned.userId, orgId, campaignId);
+  if (!reviews.ok) {
     notFound();
   }
   const { canEdit, budgetLocked } = editability(campaign, org.canManage);
@@ -176,6 +182,8 @@ export default async function BrandCampaignPage({
         inviteBlock={slots.inviteBlock}
         limits={slots.limits}
       />
+
+      <ReviewsSection currency={campaign.currency} items={reviews.items} />
     </div>
   );
 }
