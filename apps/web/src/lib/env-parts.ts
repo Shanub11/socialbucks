@@ -22,6 +22,16 @@
 
 import { z } from 'zod';
 
+// Require the canonical browser serialization, without a path or trailing slash.
+export const appOriginSchema = z.string().refine((value) => {
+  if (!URL.canParse(value)) return false;
+  const url = new URL(value);
+  return url.origin === value && (
+    url.protocol === 'https:' ||
+    (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+  );
+}, 'Expected an HTTPS origin or HTTP loopback origin');
+
 /**
  * `Buffer.from(value, 'base64')` silently discards characters it doesn't
  * recognize, so a truncated or whitespace-mangled paste can still yield a
