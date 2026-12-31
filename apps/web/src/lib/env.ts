@@ -12,7 +12,12 @@
 
 import { z } from 'zod';
 
-import { envParts } from './env-parts';
+import { appOriginSchema, envParts } from './env-parts';
+
+// Invalid or missing configuration must block protected mutations without
+// preventing unrelated handlers from importing the shared environment.
+const originResult = appOriginSchema.safeParse(process.env.APP_ORIGIN);
+export const appOrigin = originResult.success ? originResult.data : undefined;
 
 /**
  * The full schema: every variable, plus the cross-platform key check.

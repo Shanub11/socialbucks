@@ -11,6 +11,7 @@ import { OrganizationRole, prisma } from '@repo/database';
 import { provisionedUserOrResponse } from '@/lib/auth/org-access';
 import { requireAuthApi } from '@/lib/auth/require-auth';
 import { noStoreJson, parseJsonBody, parseQuery } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 import { DEFAULT_PAGE_SIZE, MAX_OWNED_ORGS_PER_USER } from '@/lib/orgs/constants';
 import { CreateOrgBodySchema, ListOrgsQuerySchema } from '@/lib/orgs/schemas';
 
@@ -25,6 +26,8 @@ export async function POST(req: Request) {
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(req)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     // Validate before provisioning: an invalid body must not be able to create
     // a User row (or anything else) as a side effect.

@@ -22,6 +22,8 @@ const authState = vi.hoisted(() => {
   return state;
 });
 
+vi.mock('@/lib/env', () => ({ appOrigin: 'http://localhost' }));
+
 vi.mock('@clerk/nextjs/server', () => ({
   auth: vi.fn(async () => ({ userId: authState.userId, sessionClaims: null })),
   clerkClient: vi.fn(),
@@ -131,7 +133,7 @@ describeDb('api/orgs', () => {
   }
 
   function postRequest(body: string, contentType: string | null = 'application/json'): Request {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { origin: 'http://localhost' };
     if (contentType !== null) headers['content-type'] = contentType;
     return new Request('http://localhost/api/orgs', {
       method: 'POST',
