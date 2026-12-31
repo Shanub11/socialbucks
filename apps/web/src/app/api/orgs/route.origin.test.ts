@@ -66,6 +66,23 @@ it('keeps GET independent of Origin', async () => {
   expect(mocks.provision).toHaveBeenCalledWith('caller');
 });
 
+it('keeps GET and POST independent of OAuth configuration', async () => {
+  vi.stubEnv('INSTAGRAM_APP_ID', undefined);
+  vi.stubEnv('YOUTUBE_CLIENT_ID', undefined);
+  const { GET, POST } = await import('./route');
+
+  const rejected = request('https://evil.example');
+  expect((await POST(rejected)).status).toBe(403);
+  expect(rejected.bodyUsed).toBe(false);
+  expect(mocks.provision).not.toHaveBeenCalled();
+  expect(mocks.transaction).not.toHaveBeenCalled();
+
+  // Both allowed requests must reach the provisioning helper.
+  expect((await GET(new Request('https://app.example/api/orgs'))).status).toBe(409);
+  expect((await POST(request('https://app.example'))).status).toBe(409);
+  expect(mocks.provision).toHaveBeenCalledTimes(2);
+});
+
 it.each([undefined, '', 'https://app.example/'])(
   'blocks POST but keeps GET available for invalid APP_ORIGIN %s',
   async (value) => {

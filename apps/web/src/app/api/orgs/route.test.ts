@@ -22,8 +22,6 @@ const authState = vi.hoisted(() => {
   return state;
 });
 
-vi.mock('@/lib/env', () => ({ appOrigin: 'http://localhost' }));
-
 vi.mock('@clerk/nextjs/server', () => ({
   auth: vi.fn(async () => ({ userId: authState.userId, sessionClaims: null })),
   clerkClient: vi.fn(),
@@ -74,6 +72,7 @@ describeDb('api/orgs', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -84,6 +83,7 @@ describeDb('api/orgs', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
