@@ -32,6 +32,13 @@ export const appOriginSchema = z.string().refine((value) => {
   );
 }, 'Expected an HTTPS origin or HTTP loopback origin');
 
+// Origin checks must work without loading OAuth settings. Missing or invalid
+// configuration leaves the guard with no trusted origin.
+export function readAppOrigin(): string | undefined {
+  const result = appOriginSchema.safeParse(process.env.APP_ORIGIN);
+  return result.success ? result.data : undefined;
+}
+
 /**
  * `Buffer.from(value, 'base64')` silently discards characters it doesn't
  * recognize, so a truncated or whitespace-mangled paste can still yield a

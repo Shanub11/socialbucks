@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { appOriginSchema } from '@/lib/env-parts';
+import { appOriginSchema, readAppOrigin } from '@/lib/env-parts';
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -22,14 +22,27 @@ it.each([undefined, '', 'garbage', 'https://app.example/'])(
   'loads shared configuration and fails closed for APP_ORIGIN %s',
   async (value) => {
     vi.stubEnv('APP_ORIGIN', value);
-    const { appOrigin } = await import('@/lib/env');
-    expect(appOrigin).toBeUndefined();
+    // Invalid origin configuration must not prevent unrelated handlers loading.
+    await import('@/lib/env');
+    expect(readAppOrigin()).toBeUndefined();
     const { hasTrustedOrigin } = await import('./origin');
     expect(hasTrustedOrigin(new Request('https://app.example', {
       headers: { host: 'app.example', origin: 'https://app.example' },
     }))).toBe(false);
   },
 );
+
+it('checks the current origin without reloading the module', async () => {
+  const origin = 'https://app.example';
+  const req = new Request(origin, { headers: { origin } });
+  vi.stubEnv('APP_ORIGIN', origin);
+  const { hasTrustedOrigin } = await import('./origin');
+  expect(hasTrustedOrigin(req)).toBe(true);
+  vi.stubEnv('APP_ORIGIN', undefined);
+  expect(hasTrustedOrigin(req)).toBe(false);
+  vi.stubEnv('APP_ORIGIN', origin);
+  expect(hasTrustedOrigin(req)).toBe(true);
+});
 
 it('accepts an exact match but rejects duplicate Origin headers', async () => {
   const origin = 'https://app.example';
