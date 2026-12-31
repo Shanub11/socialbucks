@@ -8,6 +8,7 @@
 // organization or a soft-deleted campaign cannot be read through this module.
 
 import { CampaignStatus, OrganizationRole, prisma } from '@repo/database';
+import { cache } from 'react';
 
 import { ORG_MANAGER_ROLES, getOrgAccess } from '@/lib/auth/org-access';
 import { MAX_DRAFT_CAMPAIGNS_PER_ORG } from '@/lib/campaigns/constants';
@@ -139,7 +140,7 @@ export async function listBrandCampaigns(
  * organization, and a soft-deleted campaign are all { ok: false }. Any member
  * (including MEMBER) may read. Errors propagate.
  */
-export async function getBrandCampaign(
+async function loadBrandCampaign(
   userId: string,
   orgId: string,
   campaignId: string,
@@ -175,3 +176,7 @@ export async function getBrandCampaign(
     campaign: { ...serializeCampaign(row), slotCount: row._count.slots },
   };
 }
+
+// Share the authorized read only within a React server request. The internal
+// user, organization and campaign IDs are all part of the key.
+export const getBrandCampaign = cache(loadBrandCampaign);
