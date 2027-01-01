@@ -102,6 +102,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId] PATCH', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -112,6 +113,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId] PATCH', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -238,7 +240,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId] PATCH', () => {
     body: string,
     contentType: string | null = 'application/json',
   ): Promise<Response> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { origin: 'http://localhost' };
     if (contentType !== null) headers['content-type'] = contentType;
     return PATCH(
       new Request(

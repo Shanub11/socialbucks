@@ -22,6 +22,7 @@ import { CAMPAIGN_SELECT, type CampaignRow, serializeCampaign } from '@/lib/camp
 import { CampaignIdParamSchema } from '@/lib/campaigns/schemas';
 import { UpdateCampaignBodySchema } from '@/lib/campaigns/update-schemas';
 import { noStoreJson, parseJsonBody } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 import { OrgIdParamSchema } from '@/lib/orgs/schemas';
 import { MoneyError, assertTwoDecimalCurrency } from '@/lib/settlement/money';
 
@@ -84,6 +85,8 @@ export async function PATCH(
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(req)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     const user = await provisionedUserOrResponse(authResult.userId);
     if (!user.ok) return user.response;
