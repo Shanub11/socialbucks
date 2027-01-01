@@ -4,14 +4,14 @@
 // (ADR-0003 state machine: INVITED or ACCEPTED -> CANCELLED).
 //
 // REQUIRES RUN_DB_TESTS=1 and a reachable Postgres at TEST_DATABASE_URL.
-// If the DB is unreachable, the suite FAILS LOUDLY — it never silently skips.
+// If the DB is unreachable, the suite FAILS LOUDLY - it never silently skips.
 //
 // Only Clerk auth is mocked for the route itself. The two YouTube helpers are
 // mocked as well, solely so that accept/submit can be driven in the
 // cancellation race tests. Prisma is real and nothing about the database is
 // faked.
 
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CampaignStatus,
   Prisma,
@@ -60,7 +60,7 @@ import { createInvite } from '@/lib/invites/create-invite';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 if (process.env.RUN_DB_TESTS !== '1') {
-  console.warn('RUN_DB_TESTS != 1 — cancel route tests are SKIPPED, not passing.');
+  console.warn('RUN_DB_TESTS != 1 \u2014 cancel route tests are SKIPPED, not passing.');
 }
 const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
 
@@ -73,7 +73,12 @@ describeDb('POST /api/campaigns/slots/[slotId]/cancel', () => {
     adapter: new PrismaPg({ connectionString: process.env.TEST_DATABASE_URL! }),
   });
 
+  beforeAll(() => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
+  });
+
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -302,7 +307,7 @@ describeDb('POST /api/campaigns/slots/[slotId]/cancel', () => {
     authState.pending.push(as);
     const req = new Request(
       `http://localhost/api/campaigns/slots/${slotId}/accept`,
-      { method: 'POST', headers: { 'content-type': 'application/json' } },
+      { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost' } },
     );
     return acceptSlot(req, { params: Promise.resolve({ slotId }) });
   }
