@@ -1,6 +1,6 @@
 // apps/web/src/app/api/orgs/[orgId]/campaigns/[campaignId]/invites/route.ts
 //
-// POST /api/orgs/[orgId]/campaigns/[campaignId]/invites — invite one creator to
+// POST /api/orgs/[orgId]/campaigns/[campaignId]/invites - invite one creator to
 // an ACTIVE campaign (OWNER/ADMIN only).
 //
 // The organization comes from the verified access result, never from the URL
@@ -20,6 +20,7 @@ import {
 import { requireAuthApi } from '@/lib/auth/require-auth';
 import { CampaignIdParamSchema } from '@/lib/campaigns/schemas';
 import { noStoreJson, parseJsonBody } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 import { createInvite, type CreateInviteOutcome } from '@/lib/invites/create-invite';
 import { CreateInviteBodySchema } from '@/lib/invites/schemas';
 import { serializeInvite } from '@/lib/invites/serialize';
@@ -35,6 +36,8 @@ export async function POST(
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(req)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     const user = await provisionedUserOrResponse(authResult.userId);
     if (!user.ok) return user.response;

@@ -5,7 +5,7 @@
 //
 // REQUIRES: RUN_DB_TESTS=1 and a reachable PostgreSQL at TEST_DATABASE_URL
 // ending in `_test`. If RUN_DB_TESTS=1 but the DB is unreachable, the suite
-// FAILS LOUDLY — it never silently skips.
+// FAILS LOUDLY - it never silently skips.
 //
 // Only Clerk is mocked. Prisma and Postgres are real; users are seeded directly
 // so provisioning resolves them without a Clerk API call.
@@ -36,7 +36,7 @@ import { POST } from './route';
 
 if (process.env.RUN_DB_TESTS !== '1') {
   console.warn(
-    'RUN_DB_TESTS != 1 — campaign activation tests are SKIPPED, not passing.',
+    'RUN_DB_TESTS != 1 \u2014 campaign activation tests are SKIPPED, not passing.',
   );
 }
 const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
@@ -90,6 +90,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/activate', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -100,6 +101,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/activate', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -214,10 +216,12 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/activate', () => {
     campaignId: string,
     init: RequestInit = { method: 'POST' },
   ): Promise<Response> {
+    const headers = new Headers(init.headers);
+    headers.set('Origin', 'http://localhost');
     return POST(
       new Request(
         `http://localhost/api/orgs/${encodeURIComponent(orgId)}/campaigns/${encodeURIComponent(campaignId)}/activate`,
-        init,
+        { ...init, headers },
       ),
       { params: Promise.resolve({ orgId, campaignId }) },
     );
@@ -325,7 +329,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/activate', () => {
     }
   });
 
-  it('returns 404 and leaves another org’s campaign in draft (IDOR)', async () => {
+  it('returns 404 and leaves another org\u2019s campaign in draft (IDOR)', async () => {
     const caller = await createUser();
     const stranger = await createUser();
     const ownOrg = await createOrgWithMember(caller.id, OrganizationRole.OWNER);
