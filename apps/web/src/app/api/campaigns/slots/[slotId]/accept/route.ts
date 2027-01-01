@@ -1,6 +1,6 @@
 // apps/web/src/app/api/campaigns/slots/[slotId]/accept/route.ts
 //
-// POST /api/campaigns/slots/[slotId]/accept — creator accepts an invite.
+// POST /api/campaigns/slots/[slotId]/accept - creator accepts an invite.
 //
 // The request body is never read or parsed: there is nothing for a client to
 // set, so a body is ignored rather than trusted.
@@ -21,6 +21,7 @@ import { getCreatorIdForUser } from '@/lib/slots/creator-access';
 import { SlotIdParamSchema } from '@/lib/slots/schemas';
 import { CREATOR_SLOT_SELECT, serializeCreatorSlot } from '@/lib/slots/serialize';
 import { noStoreJson } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,12 +31,14 @@ function notFound() {
 }
 
 export async function POST(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ slotId: string }> },
 ) {
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(req)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     const user = await provisionedUserOrResponse(authResult.userId);
     if (!user.ok) return user.response;

@@ -274,10 +274,10 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
       {
         method: 'POST',
         ...(body === undefined
-          ? {}
+          ? { headers: { origin: 'http://localhost' } }
           : {
               body: JSON.stringify(body),
-              headers: { 'content-type': 'application/json' },
+              headers: { 'content-type': 'application/json', origin: 'http://localhost' },
             }),
       },
     );
@@ -528,11 +528,11 @@ describeDb('api/campaigns/slots/[slotId]/decline', () => {
 
       const acceptReq = new Request(
         `http://localhost/api/campaigns/slots/${f.slotId}/accept`,
-        { method: 'POST' },
+        { method: 'POST', headers: { origin: 'http://localhost' } },
       );
       const declineReq = new Request(
         `http://localhost/api/campaigns/slots/${f.slotId}/decline`,
-        { method: 'POST' },
+        { method: 'POST', headers: { origin: 'http://localhost' } },
       );
       const [acceptRes, declineRes] = await Promise.all([
         acceptSlot(acceptReq, {

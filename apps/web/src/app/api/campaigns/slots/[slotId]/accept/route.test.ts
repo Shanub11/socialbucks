@@ -4,7 +4,7 @@
 //
 // REQUIRES: RUN_DB_TESTS=1 and a reachable PostgreSQL at TEST_DATABASE_URL
 // ending in `_test`. If RUN_DB_TESTS=1 but the DB is unreachable, the suite
-// FAILS LOUDLY — it never silently skips.
+// FAILS LOUDLY - it never silently skips.
 //
 // Only Clerk auth is mocked. Prisma and Postgres are real; users, creators,
 // social accounts and slots are seeded directly so provisioning resolves them
@@ -38,7 +38,7 @@ import { POST } from './route';
 
 if (process.env.RUN_DB_TESTS !== '1') {
   console.warn(
-    'RUN_DB_TESTS != 1 — accept route tests are SKIPPED, not passing.',
+    'RUN_DB_TESTS != 1 \u2014 accept route tests are SKIPPED, not passing.',
   );
 }
 const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
@@ -63,6 +63,7 @@ describeDb('api/campaigns/slots/[slotId]/accept', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -73,6 +74,7 @@ describeDb('api/campaigns/slots/[slotId]/accept', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -269,10 +271,10 @@ describeDb('api/campaigns/slots/[slotId]/accept', () => {
       {
         method: 'POST',
         ...(body === undefined
-          ? {}
+          ? { headers: { origin: 'http://localhost' } }
           : {
               body: JSON.stringify(body),
-              headers: { 'content-type': 'application/json' },
+              headers: { 'content-type': 'application/json', origin: 'http://localhost' },
             }),
       },
     );
