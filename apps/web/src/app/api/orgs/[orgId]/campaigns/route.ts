@@ -31,6 +31,7 @@ import {
   ListCampaignsQuerySchema,
 } from '@/lib/campaigns/schemas';
 import { noStoreJson, parseJsonBody, parseQuery } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 import { DEFAULT_PAGE_SIZE } from '@/lib/orgs/constants';
 import { OrgIdParamSchema } from '@/lib/orgs/schemas';
 import { MoneyError, assertTwoDecimalCurrency } from '@/lib/settlement/money';
@@ -49,6 +50,8 @@ export async function POST(
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(req)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     const user = await provisionedUserOrResponse(authResult.userId);
     if (!user.ok) return user.response;

@@ -133,6 +133,7 @@ describeDb('api/orgs/[orgId]/campaigns', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -143,6 +144,7 @@ describeDb('api/orgs/[orgId]/campaigns', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -258,7 +260,7 @@ describeDb('api/orgs/[orgId]/campaigns', () => {
     body: string,
     contentType: string | null = 'application/json',
   ): Promise<Response> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { origin: 'http://localhost' };
     if (contentType !== null) headers['content-type'] = contentType;
     return POST(
       new Request(
