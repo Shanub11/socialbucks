@@ -5,7 +5,7 @@
 //
 // REQUIRES: RUN_DB_TESTS=1 and a reachable PostgreSQL at TEST_DATABASE_URL
 // ending in `_test`. If RUN_DB_TESTS=1 but the DB is unreachable, the suite
-// FAILS LOUDLY — it never silently skips.
+// FAILS LOUDLY - it never silently skips.
 //
 // Only Clerk is faked. Prisma and Postgres are real; users, creators, social
 // accounts and subscriptions are seeded directly so provisioning resolves them
@@ -41,7 +41,7 @@ import { POST } from './route';
 
 if (process.env.RUN_DB_TESTS !== '1') {
   console.warn(
-    'RUN_DB_TESTS != 1 — invite route tests are SKIPPED, not passing.',
+    'RUN_DB_TESTS != 1 \u2014 invite route tests are SKIPPED, not passing.',
   );
 }
 const describeDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip;
@@ -94,6 +94,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   });
 
   beforeAll(async () => {
+    vi.stubEnv('APP_ORIGIN', 'http://localhost');
     try {
       await prisma.$queryRaw`SELECT 1`;
     } catch (err) {
@@ -104,6 +105,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     await prisma.$disconnect();
   });
 
@@ -299,7 +301,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     body: unknown,
     contentType: string | null = 'application/json',
   ): Promise<Response> {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = { origin: 'http://localhost' };
     if (contentType !== null) headers['content-type'] = contentType;
     return POST(
       new Request(
@@ -425,7 +427,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     expect(await slotCount(deletedCampaign)).toBe(0);
   });
 
-  it('returns 404 for another org’s campaign and creates no slot (IDOR)', async () => {
+  it('returns 404 for another org\u2019s campaign and creates no slot (IDOR)', async () => {
     const { org } = await setup();
     const stranger = await createUser();
     const foreignOrg = await createOrganization();
@@ -881,7 +883,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     expect(await slotCount(campaignId)).toBe(0);
   });
 
-  it('accounts for an existing INVITED slot’s committed escrow', async () => {
+  it('accounts for an existing INVITED slot\u2019s committed escrow', async () => {
     const { org, campaignId } = await setup({ totalBudget: '10000.00' });
     const existing = await createEligibleCreator();
     await seedSlot(campaignId, existing.creatorId, {
@@ -990,7 +992,7 @@ describeDb('api/orgs/[orgId]/campaigns/[campaignId]/invites POST', () => {
     });
     expect(await slotCount(campaignId)).toBe(0);
 
-    // In budget, the ineligible address is the only thing that fails — with the
+    // In budget, the ineligible address is the only thing that fails - with the
     // generic eligibility answer, not a budget answer.
     const inBudget = await callJson(
       org.id,

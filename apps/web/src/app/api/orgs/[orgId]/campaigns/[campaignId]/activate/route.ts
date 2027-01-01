@@ -1,6 +1,6 @@
 // apps/web/src/app/api/orgs/[orgId]/campaigns/[campaignId]/activate/route.ts
 //
-// POST /api/orgs/[orgId]/campaigns/[campaignId]/activate — publish a DRAFT
+// POST /api/orgs/[orgId]/campaigns/[campaignId]/activate - publish a DRAFT
 // campaign (OWNER/ADMIN only).
 //
 // Activation publishes the campaign but does NOT verify that the budget is
@@ -29,6 +29,7 @@ import { SUPPORTED_CAMPAIGN_CURRENCIES } from '@/lib/campaigns/constants';
 import { CAMPAIGN_SELECT, serializeCampaign } from '@/lib/campaigns/serialize';
 import { CampaignIdParamSchema } from '@/lib/campaigns/schemas';
 import { noStoreJson } from '@/lib/http/json';
+import { hasTrustedOrigin } from '@/lib/http/origin';
 import { OrgIdParamSchema } from '@/lib/orgs/schemas';
 import { MoneyError, assertTwoDecimalCurrency } from '@/lib/settlement/money';
 
@@ -42,6 +43,8 @@ export async function POST(
   try {
     const authResult = await requireAuthApi();
     if (!authResult.ok) return authResult.response;
+
+    if (!hasTrustedOrigin(request)) return noStoreJson({ error: 'Forbidden' }, 403);
 
     const user = await provisionedUserOrResponse(authResult.userId);
     if (!user.ok) return user.response;
